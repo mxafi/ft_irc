@@ -100,6 +100,10 @@ void Message::setParameters_(std::istringstream& serializedMessage) {
     std::string parameter;
     serializedMessage >> std::ws;  // Discards leading whitespaces
     while (std::getline(serializedMessage, parameter, ' ')) {
+        // Consecutive spaces produce empty tokens; ignore them
+        if (parameter.empty()) {
+            continue;
+        }
         // If the parameter starts with a colon, it's a trailing parameter
         if (parameter[0] == ':') {
             // Add the rest of the line as a single trailing parameter

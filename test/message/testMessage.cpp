@@ -32,6 +32,27 @@ TEST_CASE("Message deserialization", "[message]") {
         REQUIRE(errno == errno_before);
     }
 
+    SECTION("Consecutive spaces between parameters are ignored") {
+        std::string message = "MODE #chan  +i";
+        Message msg(message);
+        REQUIRE(msg.getCommand() == "MODE");
+        REQUIRE(msg.getParameters().size() == 2);
+        REQUIRE(msg.getParameters()[0] == "#chan");
+        REQUIRE(msg.getParameters()[1] == "+i");
+        REQUIRE(msg.getNumeric() == 0);
+        REQUIRE(errno == errno_before);
+    }
+
+    SECTION("Consecutive spaces before a trailing parameter are ignored") {
+        std::string message = "PRIVMSG #chan  :hello  world";
+        Message msg(message);
+        REQUIRE(msg.getParameters().size() == 2);
+        REQUIRE(msg.getParameters()[0] == "#chan");
+        REQUIRE(msg.getParameters()[1] == ":hello  world");
+        REQUIRE(msg.getNumeric() == 0);
+        REQUIRE(errno == errno_before);
+    }
+
     SECTION("Invalid message with too many parameters") {
         std::string message =
             ":nick!~user@host.com PRIVMSG #channel param2 param3 param4 param5 "
